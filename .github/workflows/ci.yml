@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # The ruleset on main requires this job by name: keep both in sync.
+  test:
+    runs-on: ubuntu-latest
+    container: maven:3.10.3-eclipse-temurin-25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and test
+        run: mvn -B verify
