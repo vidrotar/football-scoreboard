@@ -1,5 +1,7 @@
 package com.sportradar.scoreboard;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -11,12 +13,13 @@ public final class Match {
 
     private final Team home;
     private final Team away;
-    private final Score score;
+    /** Every score so far, oldest first. Never empty: the last one is the current score. */
+    private final List<Score> scoreHistory;
 
-    private Match(Team home, Team away, Score score) {
+    private Match(Team home, Team away, List<Score> scoreHistory) {
         this.home = home;
         this.away = away;
-        this.score = score;
+        this.scoreHistory = List.copyOf(scoreHistory);
     }
 
     static Match start(Team home, Team away) {
@@ -25,12 +28,21 @@ public final class Match {
         if (home.equals(away)) {
             throw new IllegalArgumentException("A team cannot play against itself: " + home);
         }
-        return new Match(home, away, Score.NIL_NIL);
+        return new Match(home, away, List.of(Score.NIL_NIL));
     }
 
     Match withScore(Score newScore) {
         Objects.requireNonNull(newScore, "score");
-        return new Match(home, away, newScore);
+        if (newScore.equals(score())) {
+            return this;
+        }
+        List<Score> extended = new ArrayList<>(scoreHistory);
+        extended.add(newScore);
+        return new Match(home, away, extended);
+    }
+
+    List<Score> scoreHistory() {
+        return scoreHistory;
     }
 
     boolean involves(Team team) {
@@ -46,15 +58,15 @@ public final class Match {
     }
 
     public Score score() {
-        return score;
+        return scoreHistory.getLast();
     }
 
     public long totalScore() {
-        return score.total();
+        return score().total();
     }
 
     @Override
     public String toString() {
-        return home + " " + score.home() + " - " + away + " " + score.away();
+        return home + " " + score().home() + " - " + away + " " + score().away();
     }
 }

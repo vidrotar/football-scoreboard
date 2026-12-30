@@ -152,6 +152,49 @@ class ScoreBoardTest {
         assertThrows(UnsupportedOperationException.class, before::clear);
     }
 
+    @Test
+    void scoreHistoryCoversOnlyTheGivenMatch() {
+        scoreBoard.startMatch(MEXICO, CANADA);
+        scoreBoard.startMatch(SPAIN, BRAZIL);
+        scoreBoard.updateScore(MEXICO, CANADA, new Score(0, 1));
+        scoreBoard.updateScore(SPAIN, BRAZIL, new Score(1, 0));
+        scoreBoard.updateScore(MEXICO, CANADA, new Score(0, 2));
+
+        assertEquals(
+                List.of(new Score(0, 0), new Score(0, 1), new Score(0, 2)),
+                scoreBoard.scoreHistory(MEXICO, CANADA));
+    }
+
+    @Test
+    void scoreHistoryIsAnUnmodifiableSnapshot() {
+        scoreBoard.startMatch(MEXICO, CANADA);
+        List<Score> before = scoreBoard.scoreHistory(MEXICO, CANADA);
+
+        scoreBoard.updateScore(MEXICO, CANADA, new Score(0, 1));
+
+        assertEquals(List.of(new Score(0, 0)), before);
+        assertThrows(UnsupportedOperationException.class, before::clear);
+    }
+
+    @Test
+    void scoreHistoryIsOnlyAvailableWhileInProgress() {
+        scoreBoard.startMatch(MEXICO, CANADA);
+        scoreBoard.finishMatch(MEXICO, CANADA);
+
+        assertThrows(NoSuchElementException.class, () -> scoreBoard.scoreHistory(MEXICO, CANADA));
+    }
+
+    @Test
+    void rematchStartsWithANewScoreHistory() {
+        scoreBoard.startMatch(MEXICO, CANADA);
+        scoreBoard.updateScore(MEXICO, CANADA, new Score(0, 1));
+        scoreBoard.finishMatch(MEXICO, CANADA);
+
+        scoreBoard.startMatch(MEXICO, CANADA);
+
+        assertEquals(List.of(new Score(0, 0)), scoreBoard.scoreHistory(MEXICO, CANADA));
+    }
+
     private void assertSummary(String... expected) {
         assertEquals(List.of(expected), scoreBoard.summary().stream().map(Match::toString).toList());
     }

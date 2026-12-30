@@ -12,11 +12,31 @@ Team canada = new Team("Canada");
 scoreBoard.startMatch(mexico, canada);                      // Mexico 0 - Canada 0
 scoreBoard.updateScore(mexico, canada, new Score(0, 5));    // Mexico 0 - Canada 5
 List<Match> live = scoreBoard.summary();
+List<Score> history = scoreBoard.scoreHistory(mexico, canada);    // [0 - 0, 0 - 5]
 Match finished = scoreBoard.finishMatch(mexico, canada);    // removed, returned with its final score
 ```
 
 `summary()` lists the highest total score first. Matches with the same total are ordered by the most recently started
 first.
+
+## Additional feature: score history
+
+`scoreHistory(home, away)` returns every score a match in progress has had, oldest first.
+
+**Why this feature:** the summary only shows the current score. Consumers of live data often also need to know how the
+match got there: to draw a timeline, to detect a comeback, or to catch up on updates they missed. The scoreboard already
+sees every update, so it can offer this without asking more of the caller.
+
+**How it behaves:**
+
+- It starts with 0 - 0 and ends with the current score.
+- Corrections are kept: 1 - 0 followed by 0 - 0 shows both.
+- Sending the current score again adds no entry, as nothing changed.
+- It contains the scores as reported. An update from 0 - 0 to 0 - 5 is one entry, not five goals.
+- It is only available while the match is in progress. After that the call fails like any other for an unknown match.
+
+**Trade-off:** each update copies the match's history to keep `Match` immutable. A football match has few score changes,
+so the simplicity is worth it. Entries have no time or scorer, as the scoreboard is not given that information.
 
 ## Build
 
@@ -40,7 +60,7 @@ On Linux, the container leaves a `target/` folder owned by root.
 |---|---|
 | `Team` | Has a valid name |
 | `Score` | Has no negative goals, knows its total |
-| `Match` | Is between two different teams, starts at 0 - 0, knows its score |
+| `Match` | Is between two different teams, starts at 0 - 0, knows its score and score history |
 | `ScoreBoard` | Knows which matches are in progress, that a team plays only one at a time, and their order |
 
 Each type protects its own rules, so an invalid `Team`, `Score` or `Match` cannot exist. `Match` can only be created

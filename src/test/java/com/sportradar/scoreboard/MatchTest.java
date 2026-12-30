@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class MatchTest {
@@ -41,6 +42,26 @@ class MatchTest {
         assertEquals(new Score(0, 5), updated.score());
         assertEquals(5, updated.totalScore());
         assertEquals(Score.NIL_NIL, match.score());
+    }
+
+    @Test
+    void remembersEveryScoreOldestFirst() {
+        Match updated = match
+                .withScore(new Score(1, 0))
+                .withScore(new Score(1, 1))
+                .withScore(new Score(1, 0));
+
+        assertEquals(
+                List.of(new Score(0, 0), new Score(1, 0), new Score(1, 1), new Score(1, 0)),
+                updated.scoreHistory());
+        assertEquals(List.of(new Score(0, 0)), match.scoreHistory());
+    }
+
+    @Test
+    void repeatedScoreIsNotANewHistoryEntry() {
+        Match updated = match.withScore(new Score(1, 0)).withScore(new Score(1, 0));
+
+        assertEquals(List.of(new Score(0, 0), new Score(1, 0)), updated.scoreHistory());
     }
 
     @Test

@@ -66,6 +66,16 @@ public final class ScoreBoard {
         return matches.reversed().values().stream().sorted(HIGHEST_TOTAL_FIRST).toList();
     }
 
+    /**
+     * Returns every score a match in progress has had, oldest first. It starts with 0 - 0, ends with
+     * the current score and includes corrections. Repeating the current score adds no entry.
+     *
+     * @throws NoSuchElementException if the match is not in progress
+     */
+    public synchronized List<Score> scoreHistory(Team home, Team away) {
+        return matchInProgress(home, away).scoreHistory();
+    }
+
     private void requireNotPlaying(Team team) {
         if (matches.values().stream().anyMatch(match -> match.involves(team))) {
             throw new IllegalStateException(team + " is already playing");
