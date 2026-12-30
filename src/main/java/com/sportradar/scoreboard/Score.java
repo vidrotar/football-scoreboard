@@ -17,8 +17,8 @@ public record Score(int home, int away) {
         }
     }
 
-    public int total() {
-        return home + away;
+    public long total() {
+        return (long) home + away;
     }
 
     @Override

@@ -49,7 +49,7 @@ public final class Match {
         return score;
     }
 
-    public int totalScore() {
+    public long totalScore() {
         return score.total();
     }
 

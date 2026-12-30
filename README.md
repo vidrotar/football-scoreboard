@@ -32,6 +32,8 @@ Without a local installation, Docker is enough:
 docker run --rm -v "$PWD":/app -w /app maven:3.10.3-eclipse-temurin-25 mvn verify
 ```
 
+On Linux, the container leaves a `target/` folder owned by root.
+
 ## Design
 
 | Type | Responsibility |
@@ -66,9 +68,9 @@ through the scoreboard.
   cost is one small object per update.
 - **Synchronized methods.** Live updates may come from several threads. One lock is easy to reason about, and the
   operations are short. Heavy contention would call for something finer.
-- **Standard exceptions.** `IllegalArgumentException` for invalid values, `IllegalStateException` when a team is already
-  playing, `NoSuchElementException` when a match is not in progress and `NullPointerException` for a missing argument.
-  Custom exceptions would add types without adding information.
+- **Standard exceptions.** `IllegalArgumentException` for invalid values, including a missing team name,
+  `IllegalStateException` when a team is already playing, `NoSuchElementException` when a match is not in progress and
+  `NullPointerException` when a `Team` or `Score` argument is null. Custom exceptions would add types without adding information.
 - **In memory only.** Persistence, events and a REST API are outside the scope of a simple library.
 
 ## Continuous integration

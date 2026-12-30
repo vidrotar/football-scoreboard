@@ -19,4 +19,9 @@ class ScoreTest {
     void totalIsTheSumOfBothTeamsGoals() {
         assertEquals(12, new Score(10, 2).total());
     }
+
+    @Test
+    void totalDoesNotOverflow() {
+        assertEquals(2_147_483_648L, new Score(Integer.MAX_VALUE, 1).total());
+    }
 }

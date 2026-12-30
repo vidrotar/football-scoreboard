@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.SequencedMap;
 
 /**
@@ -15,7 +16,7 @@ import java.util.SequencedMap;
 public final class ScoreBoard {
 
     private static final Comparator<Match> HIGHEST_TOTAL_FIRST =
-            Comparator.comparingInt(Match::totalScore).reversed();
+            Comparator.comparingLong(Match::totalScore).reversed();
 
     /** Matches in progress, in the order they were started. Replacing a match keeps its position. */
     private final SequencedMap<Fixture, Match> matches = new LinkedHashMap<>();
@@ -79,7 +80,11 @@ public final class ScoreBoard {
         return match;
     }
 
-    /** Identifies a match in progress. */
     private record Fixture(Team home, Team away) {
+
+        private Fixture {
+            Objects.requireNonNull(home, "home team");
+            Objects.requireNonNull(away, "away team");
+        }
     }
 }

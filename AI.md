@@ -41,6 +41,10 @@ The AI presented a plan and the author approved it without changes.
 > we should instead of using indexOf, use another data type that would speed up the process of fetching the matches,
 > e.g. sequencedMap
 
+> now do an independent code review. Check also for unnecessary comments.
+
+A separate AI agent reviewed the library. The confirmed findings were fixed in a commit of their own.
+
 ## Artifacts that guided the implementation
 
 - The exercise document (not included, as it belongs to Sportradar). Its example scenario is a test in

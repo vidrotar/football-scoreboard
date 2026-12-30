@@ -103,6 +103,14 @@ class ScoreBoardTest {
     }
 
     @Test
+    void rejectsMissingTeam() {
+        assertThrows(NullPointerException.class, () -> scoreBoard.startMatch(null, CANADA));
+        assertThrows(NullPointerException.class,
+                () -> scoreBoard.updateScore(MEXICO, null, new Score(1, 0)));
+        assertThrows(NullPointerException.class, () -> scoreBoard.finishMatch(null, CANADA));
+    }
+
+    @Test
     void summaryIsOrderedByTotalScoreThenMostRecentlyStarted() {
         scoreBoard.startMatch(MEXICO, CANADA);
         scoreBoard.startMatch(SPAIN, BRAZIL);
